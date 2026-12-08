@@ -15,7 +15,7 @@ fitness <- fitness %>%
 #show how many bookings are in each group
 fitness %>% count(attendance)
 
-#count missing valuees in month as a member 
+#count missing values in months as a member
 sum(is.na(fitness$months_as_member))
 
 #Descriptive Statistics
@@ -30,28 +30,7 @@ fitness %>%
             min = min(months_as_member),
             max = max(months_as_member))
 
-
-
-# Histogram of months as a member for members who attended, with normal curve
-attended_data <- fitness %>% filter(attendance == "Attended")
-
-ggplot(attended_data, aes(x = months_as_member)) +
-  geom_histogram(aes(y = after_stat(density)), binwidth = 4, boundary = 0,
-                 fill = "grey70", colour = "black") +
-  stat_function(fun = dnorm,
-                args = list(mean = mean(attended_data$months_as_member),
-                            sd = sd(attended_data$months_as_member)),
-                colour = "red", linewidth = 1) +
-  scale_x_continuous(limits = c(0, 160), breaks = seq(0, 160, 20)) +
-  labs(title = "Distribution of months as a member: attended",
-       subtitle = "Red line = normal curve with the group's mean and SD",
-       x = "Months as a member (months)",
-       y = "Density") +
-  theme_bw()
-
-ggsave("histogram.png", width = 7, height = 5, dpi = 300)
-
-
+# Boxplot of months as a member by attendance (main plot)
 box_plot <- ggplot(fitness, aes(x = attendance, y = months_as_member, fill = attendance)) +
   geom_boxplot() +
   stat_summary(fun = mean, geom = "point", shape = 23, size = 3, fill = "white") +
@@ -65,3 +44,43 @@ box_plot <- ggplot(fitness, aes(x = attendance, y = months_as_member, fill = att
 
 box_plot
 ggsave("boxplot.png", plot = box_plot, width = 7, height = 5, dpi = 300)
+
+# Histogram of months as a member for members who attended, with normal curve
+attended_data <- fitness %>% filter(attendance == "Attended")
+
+hist_attended <- ggplot(attended_data, aes(x = months_as_member)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 4, boundary = 0,
+                 fill = "grey70", colour = "black") +
+  stat_function(fun = dnorm,
+                args = list(mean = mean(attended_data$months_as_member),
+                            sd = sd(attended_data$months_as_member)),
+                colour = "red", linewidth = 1) +
+  scale_x_continuous(limits = c(0, 160), breaks = seq(0, 160, 20)) +
+  labs(title = "Distribution of months as a member: attended",
+       subtitle = "Red line = normal curve with the group's mean and SD",
+       x = "Months as a member (months)",
+       y = "Density") +
+  theme_bw()
+
+hist_attended
+ggsave("hist_attended.png", plot = hist_attended, width = 7, height = 5, dpi = 300)
+
+# Histogram of months as a member for members who did not attend, with normal curve
+not_attended_data <- fitness %>% filter(attendance == "Did not attend")
+
+hist_not_attended <- ggplot(not_attended_data, aes(x = months_as_member)) +
+  geom_histogram(aes(y = after_stat(density)), binwidth = 4, boundary = 0,
+                 fill = "grey70", colour = "black") +
+  stat_function(fun = dnorm,
+                args = list(mean = mean(not_attended_data$months_as_member),
+                            sd = sd(not_attended_data$months_as_member)),
+                colour = "red", linewidth = 1) +
+  scale_x_continuous(limits = c(0, 160), breaks = seq(0, 160, 20)) +
+  labs(title = "Distribution of months as a member: did not attend",
+       subtitle = "Red line = normal curve with the group's mean and SD",
+       x = "Months as a member (months)",
+       y = "Density") +
+  theme_bw()
+
+hist_not_attended
+ggsave("hist_not_attended.png", plot = hist_not_attended, width = 7, height = 5, dpi = 300)
