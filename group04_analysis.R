@@ -84,3 +84,15 @@ hist_not_attended <- ggplot(not_attended_data, aes(x = months_as_member)) +
 
 hist_not_attended
 ggsave("hist_not_attended.png", plot = hist_not_attended, width = 7, height = 5, dpi = 300)
+
+# Check normality of months as a member in each group (Shapiro-Wilk test)
+shapiro.test(attended_data$months_as_member)
+shapiro.test(not_attended_data$months_as_member)
+
+# Main test: Wilcoxon rank-sum test (data is skewed, so a non-parametric test is used)
+wilcox.test(months_as_member ~ attendance, data = fitness,
+            alternative = "two.sided", conf.int = TRUE, exact = FALSE)
+
+# Supporting test: Welch two-sample t-test on the difference in means
+t.test(months_as_member ~ attendance, data = fitness,
+       alternative = "two.sided", var.equal = FALSE)
