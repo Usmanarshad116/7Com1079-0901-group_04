@@ -33,10 +33,9 @@ fitness %>%
 # Boxplot of months as a member by attendance (main plot)
 box_plot <- ggplot(fitness, aes(x = attendance, y = months_as_member, fill = attendance)) +
   geom_boxplot() +
-  stat_summary(fun = mean, geom = "point", shape = 23, size = 3, fill = "white") +
   scale_y_continuous(limits = c(0, 160), breaks = seq(0, 160, 20)) +
   labs(title = "Months as a member by class attendance",
-       subtitle = "White diamond = group mean",
+       subtitle = "Thick line in each box = group median",
        x = "Attendance at booked class",
        y = "Months as a member (months)",
        fill = "Attendance") +
@@ -85,14 +84,7 @@ hist_not_attended <- ggplot(not_attended_data, aes(x = months_as_member)) +
 hist_not_attended
 ggsave("hist_not_attended.png", plot = hist_not_attended, width = 7, height = 5, dpi = 300)
 
-# Check normality of months as a member in each group (Shapiro-Wilk test)
-shapiro.test(attended_data$months_as_member)
-shapiro.test(not_attended_data$months_as_member)
-
-# Main test: Wilcoxon rank-sum test (data is skewed, so a non-parametric test is used)
+# Mann-Whitney U / Wilcoxon rank-sum test: compares medians,
+# as the histograms show the data is not normally distributed
 wilcox.test(months_as_member ~ attendance, data = fitness,
-            alternative = "two.sided", conf.int = TRUE, exact = FALSE)
-
-# Supporting test: Welch two-sample t-test on the difference in means
-t.test(months_as_member ~ attendance, data = fitness,
-       alternative = "two.sided", var.equal = FALSE)
+            alternative = "two.sided", exact = FALSE)
