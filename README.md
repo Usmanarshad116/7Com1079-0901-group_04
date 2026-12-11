@@ -28,3 +28,4 @@ The analysis is done in R using tidyverse and base R only.
 
 Usman Arshad
 Adebisi Ruth Adegoke
+Israfil Arman
